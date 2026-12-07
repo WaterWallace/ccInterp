@@ -129,7 +129,7 @@ StevesCoolRandomTS <- function(maxFlow=500*runif(1), maxNoise=500*runif(1), obs=
   df <- df %>% mutate(Noise = Noise - approx(hourseq, trend, Time, rule = 2)$y)
   #trend <- approx(df$Time, df$Noise, hourseq)$y %>% stats::filter(1/24, sides = 2)
   #df <- df %>% mutate(Noise = Noise - trend)
-  plot(df$Signal)
+  #plot(df$Signal)
 
   df <- df %>% mutate(Noise = round( Noise * ( maxNoise / max(Noise)), 3 )) %>%
     mutate( Signal = round( Signal * ( maxFlow / max(Signal)) , 3 ))
@@ -186,13 +186,48 @@ StevesCoolRandomTS <- function(maxFlow=500*runif(1), maxNoise=500*runif(1), obs=
   #df$Signal <- df$Signal + rnorm(length(t), mean = 0.01, sd = maxFlow/10000)  # Standard Gaussian noise
   df$Signal[df$Signal < 0] <- 0
 
-  plot(df$Signal)
+  #plot(df$Signal)
 
   return(df)
 
 }
 
 
+data(xy_data)
+D <- within(xy_data, {
+  x <- as.POSIXct(x * 60 * 60 * 24, origin = "1970-01-01")
+})
+
+# add some spikes
+D[round(nrow(D)/2),2] <- 60
+D[round(nrow(D)/4),2] <- 80
+#D <- rbind(D, data.frame(x=as.POSIXct("2016-12-18 23:00"), y = 80))
+#D[150,2] <- 40
+D <- D %>% arrange(x)
+
+View(D)
+#plot(D$y)
+
+plot(D, col="red", pch=16)
+xts(D$y,D$x) %>% dygraph
+
+# despike
+despikedD <- cciDespike(D, doPlot = TRUE)
+points(despikedD, col="black", pch=16)
+
+spiky <- StevesCoolRandomTS()
+spiky <- spiky %>% mutate(Tided = Signal+Noise+TideInteraction) %>%
+  dplyr::select(Time, Tided)
+dfoutliers <- sample_n(spiky, 20) %>%
+  mutate( Tided = rnorm(20, 0, 200) )
+
+spiky <- spiky %>%
+  left_join(dfoutliers, by = "Time", suffix = c("", "_new")) %>%
+  mutate(Tided = dplyr::coalesce(Tided_new, Tided)) %>%
+  dplyr::select(Time, Tided)
+
+cciDespike(spiky, doPlot = TRUE, stdevs = 2)
+points(dfoutliers, col = "blue", pch = 4)
 
 
 

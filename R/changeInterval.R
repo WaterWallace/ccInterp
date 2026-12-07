@@ -68,10 +68,25 @@
 #' @export
 #'
 #'
+#'
+#Interval <- 4*60
 changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
                            end = 0, offset = 0, option = "fmean",
                            rounded = TRUE, decimals = 3)
 {
+  # future talk: do QC like this
+  # breaks are new newts timestamps, i.e. 00:00, 04:00, 08:00 etc..
+  #
+  #rainBOM %>%
+  #  mutate(bin = cut(Timestamp, breaks = breaks, right = FALSE)) %>%
+  #  arrange(Timestamp) %>%
+  #  group_by(bin) %>%
+  #  summarise(
+  #    Quality_max  = max(`Quality Code`, na.rm = TRUE),
+  #    Quality_last = last(`Quality Code`),
+  #    .groups = "drop"
+  #  )
+
   instAsSpline <- FALSE  # Unsure if this is valid, so leave as false, forward means with an offset are acceptable.
 
   stopifnot("duplicate timestamps" = length(ts[,1]) == length(unique(ts[,1])) )
@@ -139,6 +154,8 @@ changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
 
   # New time sequence
   ts <- ts %>% mutate( numDate = as.numeric(Date))
+
+
   if(Interval == "Monthly")
   {
     newintTS <- seq(as.Date(start)+1, as.Date(end), by = "1 month")
@@ -164,7 +181,7 @@ changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
                         Inst = approx(ts$Date, ts$value, newintTS)$y )
 
     if (length(inputts) == 3) {
-      newts$QC <- maxminfun(inputts[, 1], inputts[, 3], newts$Date, option = "max")
+      #newts$QC <- maxminfun(inputts[, 1], inputts[, 3], newts$Date, option = "max")
     }
     return(newts)
   }
@@ -224,6 +241,8 @@ changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
   }
 
 
+  #tail(ts)
+
   # derivative at the new interval
   if(option == "inst"){
     stopifnot("Must be equal intervals for inst datatype, use fmean or total" = newintTS %>% diff %>% as.numeric() %>% mean ==
@@ -272,7 +291,30 @@ changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
     }else{
       outputdt <- 1
     }
-    newts$QC <- maxminfun(inputts[, 1], inputts[, 3], newts, option = "max", dt = outputdt, inputdt = dt)
+
+
+    # future talk: do QC like this
+    # breaks are new newts timestamps, i.e. 00:00, 04:00, 08:00 etc..
+    #
+    #newts$Date
+    inputts[10,]$Date <- as.POSIXct("2022-09-29 14:55:00", tz = "UTC")
+    inputts[10,]$quality <- 4000
+
+    # infill inputts with newts$Date, and look up the maximum value between points
+    # for "quality_last"
+    View(inputts)
+    View(
+    inputts %>%
+      mutate(bin = cut(Date, breaks = newts$Date, right = FALSE)) %>%
+      arrange(Date) %>%
+      group_by(bin) %>%
+      summarise(
+        Quality_max  = max(quality, na.rm = TRUE),
+        Quality_last = last(quality),
+        .groups = "drop"
+      ))
+
+    #newts$QC <- maxminfun(inputts[, 1], inputts[, 3], newts, option = "max", dt = outputdt, inputdt = dt)
   }
   newts[,2] <- round(newts[,2], decimals)
   newts <- na.omit(newts)
