@@ -129,7 +129,7 @@ StevesCoolRandomTS <- function(maxFlow=500*runif(1), maxNoise=500*runif(1), obs=
   df <- df %>% mutate(Noise = Noise - approx(hourseq, trend, Time, rule = 2)$y)
   #trend <- approx(df$Time, df$Noise, hourseq)$y %>% stats::filter(1/24, sides = 2)
   #df <- df %>% mutate(Noise = Noise - trend)
-  plot(df$Signal)
+  #plot(df$Signal)
 
   df <- df %>% mutate(Noise = round( Noise * ( maxNoise / max(Noise)), 3 )) %>%
     mutate( Signal = round( Signal * ( maxFlow / max(Signal)) , 3 ))
@@ -186,13 +186,8 @@ StevesCoolRandomTS <- function(maxFlow=500*runif(1), maxNoise=500*runif(1), obs=
   #df$Signal <- df$Signal + rnorm(length(t), mean = 0.01, sd = maxFlow/10000)  # Standard Gaussian noise
   df$Signal[df$Signal < 0] <- 0
 
-  plot(df$Signal)
+  #plot(df$Signal)
 
   return(df)
 
 }
-
-
-
-
-

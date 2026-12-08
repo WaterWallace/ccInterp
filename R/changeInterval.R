@@ -68,10 +68,25 @@
 #' @export
 #'
 #'
+#'
+#Interval <- 4*60
 changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
                            end = 0, offset = 0, option = "fmean",
                            rounded = TRUE, decimals = 3)
 {
+  # future talk: do QC like this
+  # breaks are new newts timestamps, i.e. 00:00, 04:00, 08:00 etc..
+  #
+  #rainBOM %>%
+  #  mutate(bin = cut(Timestamp, breaks = breaks, right = FALSE)) %>%
+  #  arrange(Timestamp) %>%
+  #  group_by(bin) %>%
+  #  summarise(
+  #    Quality_max  = max(`Quality Code`, na.rm = TRUE),
+  #    Quality_last = last(`Quality Code`),
+  #    .groups = "drop"
+  #  )
+
   instAsSpline <- FALSE  # Unsure if this is valid, so leave as false, forward means with an offset are acceptable.
 
   stopifnot("duplicate timestamps" = length(ts[,1]) == length(unique(ts[,1])) )
@@ -79,8 +94,15 @@ changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
   names(ts)[1] <- "Date"
   names(ts)[2] <- "value"
 
+  if(ncol(ts) >= 3)
+  {
+    names(ts)[3] <- "QC"
+  }
+
   ts$Date <- as.POSIXct(ts$Date)
   inputts <- ts
+
+  hasQC <- ncol(inputts) >= 3
 
   # start and end times
   if (start == 0)
@@ -139,6 +161,8 @@ changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
 
   # New time sequence
   ts <- ts %>% mutate( numDate = as.numeric(Date))
+
+
   if(Interval == "Monthly")
   {
     newintTS <- seq(as.Date(start)+1, as.Date(end), by = "1 month")
@@ -163,8 +187,8 @@ changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
     newts <- data.frame(Date = newintTS,
                         Inst = approx(ts$Date, ts$value, newintTS)$y )
 
-    if (length(inputts) == 3) {
-      newts$QC <- maxminfun(inputts[, 1], inputts[, 3], newts$Date, option = "max")
+    if (hasQC) {
+      newts$QC <- maxminfun(inputts$Date, inputts$QC, newts$Date, option = "max")
     }
     return(newts)
   }
@@ -224,6 +248,8 @@ changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
   }
 
 
+  #tail(ts)
+
   # derivative at the new interval
   if(option == "inst"){
     stopifnot("Must be equal intervals for inst datatype, use fmean or total" = newintTS %>% diff %>% as.numeric() %>% mean ==
@@ -261,19 +287,29 @@ changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
   }
   newts$Date <- as.POSIXct(newts$Date)
 
-  if (length(inputts) == 3) {
 
+  if(hasQC)
+  {
     if(option == "fmean"){
       outputdt <- 2
-    }else if(option == "tmean"){
+    } else if(option == "tmean"){
       outputdt <- 3
-    }else if(option == "total"){
+    } else if(option == "total"){
       outputdt <- 6
-    }else{
+    } else {
       outputdt <- 1
     }
-    newts$QC <- maxminfun(inputts[, 1], inputts[, 3], newts, option = "max", dt = outputdt, inputdt = dt)
+
+    newts$QC <- maxminfun(
+      inputts$Date,
+      inputts$QC,
+      newts$Date,
+      option = "max",
+      dt = outputdt,
+      inputdt = dt
+    )
   }
+
   newts[,2] <- round(newts[,2], decimals)
   newts <- na.omit(newts)
 
@@ -287,4 +323,3 @@ changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
   return(newts)
 
 }
-

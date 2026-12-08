@@ -1,0 +1,8 @@
+---
+title: "Getting Started with ccInterp"
+output: rmarkdown::html_vignette
+---
+
+# Introduction
+
+ccInterp provides tools for hydrological time-series processing.
