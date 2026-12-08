@@ -30,12 +30,12 @@
 #' intervalts <- seq(0, 500, by = 20)
 #'
 #' intervalMax <- maxminfun(longts, randts, intervalts)
-#' f.max <- approxfun(intervalMax, method = "constant")
-#' lines(f.max(longts), col = "red")
+#' f.max <- approxfun(intervalts, intervalMax, method = "constant", f = 1)
+#' lines(longts, f.max(longts), col = "red")
 #'
-#' intervalMin <- maxminfun(longts, randts, intervalts, option = "min")
-#' f.min <- approxfun(intervalMin, method = "constant")
-#' lines(f.min(longts), col = "red")
+#' intervalMax <- maxminfun(longts, randts, intervalts, option = "min")
+#' f.max <- approxfun(intervalts, intervalMax, method = "constant", f = 1)
+#' lines(longts, f.max(longts), col = "red")
 #'
 #' @export
 maxminfun <- function(refx, refy, newts, option = "max", dt = 2, inputdt = 1) {

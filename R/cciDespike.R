@@ -266,5 +266,3 @@ cciDespike <- function(spiky, hoursAvg = 3, stdevs = 2, rocstdev = 3, doPlot = F
 }
 
 
-
-

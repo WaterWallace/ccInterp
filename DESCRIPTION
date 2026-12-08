@@ -1,17 +1,16 @@
 Package: ccInterp
 Type: Package
-Title: (C)as(c)ading (I)ntegral I(nterp)olation package for R (cci)
+Title: Cascading Cumulative Interpolation for Hydrological Time Series
 Version: 0.5.13
 Author: Stephen Wallace
 Maintainer: Stephen Wallace <stephen.wallace@des.qld.gov.au>
-Description: Filters a source timeseries to remove noise/tides/etc
-    Output data as Hourly.
-    Functions for calculating daily/hourly totals etc.
-    Daily totals are integrated and then interpolated with a monotone interpolant
-    Interpolated hourly values are calculated for cascading daily means
-    calculated for each hour.
-    The mean of all cascading hourly interpolated daily values is the filtered
-    result.
+Description: Provides tools for aggregating, resampling,
+  quality controlling and filtering hydrological and
+  estuarine time-series data. The package implements
+  the Cascading Cumulative Interpolation (CCI) filter,
+  a method for estimating low-frequency signals from
+  tidally affected flow records while preserving event
+  shape and volume.
 License: GPL-2
 Encoding: UTF-8
 LazyData: true
