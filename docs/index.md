@@ -6,7 +6,7 @@ hydrological and estuarine time-series processing.
 ## Installation
 
 ``` r
-remotes::install_github("StephenWallace/ccInterp")
+remotes::install_github("WaterWallace/ccInterp")
 ```
 
 ## Features

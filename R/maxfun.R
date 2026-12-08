@@ -12,7 +12,7 @@
 #'
 #' @examples
 #'
-#' longts <- seq(0, 500, by = 1)
+#' longts <- seq(0, 20, by = 1)
 #' # create a random timeseries
 #' randts <- runif(length(longts), min = 0, max = 1000)
 #'
@@ -20,15 +20,25 @@
 #' lines(longts, randts, col = "grey")
 #'
 #' # new interval timeseries
-#' intervalts <- seq(0, 500, by = 20)
+#' intervalts <- seq(0, 20, by = 0.1)
 #'
 #' intervalMax <- maxfun(longts, randts, intervalts)
-#' f.max <- approxfun(intervalMax, method = "constant")
-#' lines(f.max(longts), col = "red")
+#' f.max <- approxfun(intervalts, intervalMax, method = "constant")
 #'
 #' intervalMin <- maxfun(longts, randts, intervalts, option = "min")
-#' f.min <- approxfun(intervalMin, method = "constant")
-#' lines(f.min(longts), col = "red")
+#' f.min <- approxfun(intervalts, intervalMin, method = "constant")
+#'
+#' plot(longts, randts)
+#' lines(longts, randts, col = "grey")
+#'
+#' intervalts <- seq(0, 20, by = 0.01)
+#'
+#' intervalMax <- maxfun(longts, randts, intervalts)
+#' intervalMin <- maxfun(longts, randts, intervalts, option = "min")
+#'
+#' lines(intervalts, intervalMax, type = "s", col = "red", lwd = 2)
+#' lines(intervalts, intervalMin, type = "s", col = "blue", lwd = 2)
+#'
 #'
 #' @export
 maxfun <- function(t, y, x, option = "max") # look forward and back to pick the max (or min)
@@ -46,6 +56,15 @@ maxfun <- function(t, y, x, option = "max") # look forward and back to pick the 
 }
 
 
+plot(longts, randts)
+lines(longts, randts, col = "grey")
 
+intervalts <- seq(0, 20, by = 0.01)
+
+intervalMax <- maxfun(longts, randts, intervalts)
+intervalMin <- maxfun(longts, randts, intervalts, option = "min")
+
+lines(intervalts, intervalMax, type = "s", col = "red", lwd = 2)
+lines(intervalts, intervalMin, type = "s", col = "blue", lwd = 2)
 
 

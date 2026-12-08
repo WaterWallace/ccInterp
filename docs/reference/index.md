@@ -13,7 +13,8 @@
 - [`godinFilter()`](godinFilter.md) : Combined Cumulative Interpolation
   Filter
 - [`maxfun()`](maxfun.md) : MaxMin Function
-- [`maxminfun()`](maxminfun.md) : MaxMin Function
+- [`maxminfun()`](maxminfun.md) : Maximum or Minimum Value Within
+  Aggregation Intervals
 - [`spinterpConvert()`](spinterpConvert.md) : Spinterp Convert
 - [`StevesCoolRandomTS()`](StevesCoolRandomTS.md) : Steves Cool Random
   Timeseries

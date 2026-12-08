@@ -74,7 +74,7 @@
 #' )
 #'
 #' f.min <- approxfun(intervalts, intervalMin, method = "constant")
-#' lines(longts, f.min(longts), col = "blue")
+#' lines(longts, f.min(longts), col = "purple")
 #'
 #' @export
 maxminfun <- function(refx, refy, newts, option = "max", dt = 2, inputdt = 1) {
@@ -91,7 +91,7 @@ maxminfun <- function(refx, refy, newts, option = "max", dt = 2, inputdt = 1) {
     newts[,1] <- newts[,1] - offs / 2
   }
 
-  if(inputdt == 3) # trailing mean
+  if(inputdt == 3 | inputdt == 1) # trailing mean
   {
     offs <- median(diff(as.numeric(newts[,1])))
     newts[,1] <- newts[,1] + offs
@@ -123,6 +123,3 @@ maxminfun <- function(refx, refy, newts, option = "max", dt = 2, inputdt = 1) {
 
   return(QC)
 }
-
-
-

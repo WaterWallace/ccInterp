@@ -6,7 +6,7 @@ hydrological and estuarine time-series processing.
 ## Installation
 
 ``` r
-remotes::install_github("StephenWallace/ccInterp")
+remotes::install_github("WaterWallace/ccInterp")
 ```
 
 ## Features
@@ -40,7 +40,8 @@ filtered <- ccInterpFilter(mydata)
 - [`godinFilter()`](godinFilter.md) : Combined Cumulative Interpolation
   Filter
 - [`maxfun()`](maxfun.md) : MaxMin Function
-- [`maxminfun()`](maxminfun.md) : MaxMin Function
+- [`maxminfun()`](maxminfun.md) : Maximum or Minimum Value Within
+  Aggregation Intervals
 - [`spinterpConvert()`](spinterpConvert.md) : Spinterp Convert
 - [`StevesCoolRandomTS()`](StevesCoolRandomTS.md) : Steves Cool Random
   Timeseries

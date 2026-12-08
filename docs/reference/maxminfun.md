@@ -1,7 +1,7 @@
-# MaxMin Function
+# Maximum or Minimum Value Within Aggregation Intervals
 
-function for looking up the maximum y-value in a reference dataset, for
-a time at time of newts
+Looks up the maximum or minimum value in a reference time series
+(\`refy\`) for each interval defined by \`newts\`.
 
 ## Usage
 
@@ -13,57 +13,117 @@ maxminfun(refx, refy, newts, option = "max", dt = 2, inputdt = 1)
 
 - refx:
 
-  source x input.
+  Source timestamps.
 
 - refy:
 
-  source y input.
+  Source values.
 
 - newts:
 
-  target x interval i.e. hourly/daily.
+  Target timestamps defining the output interval (e.g. hourly or daily).
 
 - option:
 
-  "max" or "min" to return interval max or interval min.
+  Character string specifying whether to return interval maxima
+  (\`"max"\`) or interval minima (\`"min"\`).
 
 - dt:
 
-  data type, 1 = inst, 2 = forward mean, 6 = insttotal
+  Output data type:
+
+  1
+
+  :   Instantaneous
+
+  2
+
+  :   Forward mean
+
+  3
+
+  :   Trailing mean
+
+  6
+
+  :   Instantaneous total
+
+- inputdt:
+
+  Input data type of \`refx\`/\`refy\`:
+
+  1
+
+  :   Instantaneous
+
+  2
+
+  :   Forward mean
+
+  3
+
+  :   Trailing mean
+
+  6
+
+  :   Instantaneous total
+
+  For example, if the input data are instantaneous observations
+  (\`inputdt = 1\`) and hourly forward means are being produced (\`dt =
+  2\`), the function will return the maximum or minimum value within
+  each hourly averaging interval.
 
 ## Value
 
-vector of interpolated ref data at time of newts
+A vector containing the maximum or minimum value for each interval
+defined by \`newts\`.
 
 ## Details
 
-newts will be a forward looking mean, i.e. 10:00, 11:00, 12:00.. 10:00
-will be the mean between 10:00 and 11:00 And the function result will be
-the maximum in the reference period between 10:00 and 11:00 This is
-useful for quality coded data that has been averaged. the maximum
-quality code can be extracted from the original data and applied to the
-averaged data. also useful for a daily maximum value or a daily minimum
-value
+This is primarily intended for propagating quality codes when averaging
+data. For example, if hourly means are calculated from instantaneous
+observations, the maximum quality code within each averaging period can
+be assigned to the aggregated value.
+
+For forward means, a timestamp of 10:00 represents the period from 10:00
+to 11:00. The function will therefore return the maximum or minimum
+value occurring within that interval.
+
+The function can also be used to calculate interval maxima or minima,
+such as daily maximum or daily minimum values.
 
 ## Examples
 
 ``` r
 longts <- seq(0, 500, by = 1)
-# create a random timeseries
+
+# Create a random time series
 randts <- runif(length(longts), min = 0, max = 1000)
 
 plot(longts, randts)
 lines(longts, randts, col = "grey")
 
-# new interval timeseries
+# New interval time series
 intervalts <- seq(0, 500, by = 20)
 
-intervalMax <- maxminfun(longts, randts, intervalts)
-f.max <- approxfun(intervalMax, method = "constant")
-lines(f.max(longts), col = "red")
+intervalMax <- maxminfun(
+  longts,
+  randts,
+  intervalts,
+  option = "max"
+)
 
-intervalMin <- maxminfun(longts, randts, intervalts, option = "min")
-f.min <- approxfun(intervalMin, method = "constant")
-lines(f.min(longts), col = "red")
+f.max <- approxfun(intervalts, intervalMax, method = "constant")
+lines(longts, f.max(longts), col = "red")
+
+intervalMin <- maxminfun(
+  longts,
+  randts,
+  intervalts,
+  option = "min"
+)
+
+f.min <- approxfun(intervalts, intervalMin, method = "constant")
+lines(longts, f.min(longts), col = "purple")
 
 ```

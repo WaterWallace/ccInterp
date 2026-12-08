@@ -14,15 +14,17 @@
 #' @examples
 #'
 #' par(mfrow=c(3,1))
-#' set.seed(999)
+#'
+#' seed <- as.integer(runif(1)*1000)
+#' set.seed(seed)
 #' smoothPlot <- StevesCoolRandomTS(obs=1000)
-#' set.seed(999)
+#' set.seed(seed)
 #' rough <- StevesCoolRandomTS(obs=1000, smoothed=FALSE)
-#'  plot(smoothPlot$Time, smoothPlot$Signal)
-#'  lines(rough$Time, rough$Signal, col="red")
-#'  plot(smoothPlot$Time, smoothPlot$Noise)
-#'  plot(smoothPlot$Time, smoothPlot$Signal+smoothPlot$Noise)
-#'  lines(rough$Time, rough$Signal+rough$Noise, col='red')
+#' plot(smoothPlot$Time, smoothPlot$Signal)
+#' lines(rough$Time, rough$Signal, col="red")
+#' plot(smoothPlot$Time, smoothPlot$Noise)
+#' plot(smoothPlot$Time, smoothPlot$Signal+smoothPlot$Noise)
+#' lines(rough$Time, rough$Signal+rough$Noise, col='red')
 #'
 #' @export
 #'
@@ -62,7 +64,7 @@ StevesCoolRandomTS <- function(maxFlow=500*runif(1), maxNoise=500*runif(1), obs=
 
   df <- df %>% mutate(Signal2 = Signal + lead(Signal)) %>%
     mutate(Signal = Signal2 * lead(Signal,2)) %>%
-    dplyr::select(-Signal2)
+    dplyr::select(-Signal2) %>% na.omit
 
   #df$Signal <- df$Signal * c(0, df$Signal[-nrow(df)])  # autocorrelate
   #df$Signal <- round(df$Signal, digits = 2)
@@ -81,6 +83,7 @@ StevesCoolRandomTS <- function(maxFlow=500*runif(1), maxNoise=500*runif(1), obs=
     df$Signal <- stats::filter(df$Signal, filter = filter_coeffs, sides = 2)
     df <- na.omit(df)
   }
+
   if(randomtimes){
 
     teminseq <- seq(as.POSIXct(start), as.POSIXct(end), by = 10*60)
@@ -142,10 +145,9 @@ StevesCoolRandomTS <- function(maxFlow=500*runif(1), maxNoise=500*runif(1), obs=
     df <- df %>% mutate(signalratio = Signal / ( max(df$Signal) - min(df$Signal) ) ) #%>%
     #mutate(signalratio = signalratio - min(signalratio))
 
-    range(df$signalratio)
+#    range(df$signalratio)
 
-
-    100 / (1000-500)
+#    100 / (1000-500)
 
     if(is.null(eventmagnitude))
     {
@@ -165,6 +167,10 @@ StevesCoolRandomTS <- function(maxFlow=500*runif(1), maxNoise=500*runif(1), obs=
     laggedts <- df %>% mutate(lagminutes = signalratio ^ 0.5  * maxlag) %>%
       mutate(Time = Time + lagminutes * 60) %>%
       mutate(TideInteraction = Noise * ( 1 - signalratio ))
+
+    sum(!is.na(df$Noise))
+    sum(!is.na(df$Signal))
+    sum(!is.na(laggedts$TideInteraction))
 
     # add the lagged interacted tide to original data
     # And subtract the original noise to get the mumeric offset
