@@ -94,8 +94,15 @@ changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
   names(ts)[1] <- "Date"
   names(ts)[2] <- "value"
 
+  if(ncol(ts) >= 3)
+  {
+    names(ts)[3] <- "QC"
+  }
+
   ts$Date <- as.POSIXct(ts$Date)
   inputts <- ts
+
+  hasQC <- ncol(inputts) >= 3
 
   # start and end times
   if (start == 0)
@@ -180,8 +187,8 @@ changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
     newts <- data.frame(Date = newintTS,
                         Inst = approx(ts$Date, ts$value, newintTS)$y )
 
-    if (length(inputts) == 3) {
-      #newts$QC <- maxminfun(inputts[, 1], inputts[, 3], newts$Date, option = "max")
+    if (hasQC) {
+      newts$QC <- maxminfun(inputts$Date, inputts$QC, newts$Date, option = "max")
     }
     return(newts)
   }
@@ -280,42 +287,29 @@ changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
   }
   newts$Date <- as.POSIXct(newts$Date)
 
-  if (length(inputts) == 3) {
 
+  if(hasQC)
+  {
     if(option == "fmean"){
       outputdt <- 2
-    }else if(option == "tmean"){
+    } else if(option == "tmean"){
       outputdt <- 3
-    }else if(option == "total"){
+    } else if(option == "total"){
       outputdt <- 6
-    }else{
+    } else {
       outputdt <- 1
     }
 
-
-    # future talk: do QC like this
-    # breaks are new newts timestamps, i.e. 00:00, 04:00, 08:00 etc..
-    #
-    #newts$Date
-    inputts[10,]$Date <- as.POSIXct("2022-09-29 14:55:00", tz = "UTC")
-    inputts[10,]$quality <- 4000
-
-    # infill inputts with newts$Date, and look up the maximum value between points
-    # for "quality_last"
-    View(inputts)
-    View(
-    inputts %>%
-      mutate(bin = cut(Date, breaks = newts$Date, right = FALSE)) %>%
-      arrange(Date) %>%
-      group_by(bin) %>%
-      summarise(
-        Quality_max  = max(quality, na.rm = TRUE),
-        Quality_last = last(quality),
-        .groups = "drop"
-      ))
-
-    #newts$QC <- maxminfun(inputts[, 1], inputts[, 3], newts, option = "max", dt = outputdt, inputdt = dt)
+    newts$QC <- maxminfun(
+      inputts$Date,
+      inputts$QC,
+      newts$Date,
+      option = "max",
+      dt = outputdt,
+      inputdt = dt
+    )
   }
+
   newts[,2] <- round(newts[,2], decimals)
   newts <- na.omit(newts)
 
@@ -329,4 +323,3 @@ changeInterval <- function(ts, dt = 1, Interval = "Daily", start = 0,
   return(newts)
 
 }
-

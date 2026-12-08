@@ -41,12 +41,6 @@
 #' points(dfoutliers, col = "blue", pch = 4)
 #'
 #' @export
-
-testdata <- read.csv("C:/Users/wallacesw/Documents/GitHub/WQI/04_quality-assurance/sensor_anom/qaqc_triple_blind/data/cam.CSV",skip=3)
-spiky <- data.frame(time = testdata[[1]], value = testdata[[2]])
-spiky$time <- as.POSIXct(spiky$time, format="%Y-%m-%d %H:%M:%S")
-sp$logpcnt
-
 cciDespike <- function(spiky, hoursAvg = 3, stdevs = 2, rocstdev = 3, doPlot = FALSE, lonelyPoints = 4, spikeaction = "omit", passes = 1)
 {
   # savedspiky <- spiky

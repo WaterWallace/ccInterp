@@ -11,7 +11,8 @@ cciDespike(
   rocstdev = 3,
   doPlot = FALSE,
   lonelyPoints = 4,
-  spikeaction = "omit"
+  spikeaction = "omit",
+  passes = 1
 )
 }
 \arguments{
