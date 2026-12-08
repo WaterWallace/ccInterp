@@ -5,7 +5,7 @@ An R package implementing Cascading Cumulative Interpolation (CCI) for hydrologi
 ## Installation
 
 ```r
-remotes::install_github("StephenWallace/ccInterp")
+remotes::install_github("WaterWallace/ccInterp")
 ```
 
 ## Features
