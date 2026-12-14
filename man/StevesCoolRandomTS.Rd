@@ -36,14 +36,16 @@ Useful for examples and evaluating tide filters
 \examples{
 
 par(mfrow=c(3,1))
-set.seed(999)
+
+seed <- as.integer(runif(1)*1000)
+set.seed(seed)
 smoothPlot <- StevesCoolRandomTS(obs=1000)
-set.seed(999)
+set.seed(seed)
 rough <- StevesCoolRandomTS(obs=1000, smoothed=FALSE)
- plot(smoothPlot$Time, smoothPlot$Signal)
- lines(rough$Time, rough$Signal, col="red")
- plot(smoothPlot$Time, smoothPlot$Noise)
- plot(smoothPlot$Time, smoothPlot$Signal+smoothPlot$Noise)
- lines(rough$Time, rough$Signal+rough$Noise, col='red')
+plot(smoothPlot$Time, smoothPlot$Signal)
+lines(rough$Time, rough$Signal, col="red")
+plot(smoothPlot$Time, smoothPlot$Noise)
+plot(smoothPlot$Time, smoothPlot$Signal+smoothPlot$Noise)
+lines(rough$Time, rough$Signal+rough$Noise, col='red')
 
 }
