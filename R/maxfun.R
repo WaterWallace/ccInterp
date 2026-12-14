@@ -56,15 +56,3 @@ maxfun <- function(t, y, x, option = "max") # look forward and back to pick the 
 }
 
 
-plot(longts, randts)
-lines(longts, randts, col = "grey")
-
-intervalts <- seq(0, 20, by = 0.01)
-
-intervalMax <- maxfun(longts, randts, intervalts)
-intervalMin <- maxfun(longts, randts, intervalts, option = "min")
-
-lines(intervalts, intervalMax, type = "s", col = "red", lwd = 2)
-lines(intervalts, intervalMin, type = "s", col = "blue", lwd = 2)
-
-
